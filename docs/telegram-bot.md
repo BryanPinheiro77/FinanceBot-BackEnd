@@ -17,6 +17,23 @@ conforme `TELEGRAM_STATE_STORE`.
 
 O endpoint técnico `GET /actuator/health` é usado pelo deploy para confirmar que o processo iniciou. Ele não expõe detalhes das dependências (`show-details=never`).
 
+## Identidade e vínculo pessoal
+
+O bot processa texto e mídia somente em chats privados, com remetente humano cujo
+ID corresponde ao ID do chat. Mensagens de grupos, supergrupos, canais, remetentes
+ausentes, bots ou identidades incoerentes são ignoradas antes de qualquer handler,
+consulta financeira, download ou resposta. Não envie códigos de vínculo em grupos.
+
+A confirmação mantém `POST /users/telegram/confirm-link`, mas exige o token interno
+do bot. O ID vem do remetente do update recebido pelo long polling autenticado no
+Telegram; clientes web não devem enviar IDs para essa rota. O código expira em dez
+minutos e é consumido uma única vez sob bloqueio transacional, inclusive diante de
+confirmações concorrentes. IDs não positivos são rejeitados no DTO e no serviço.
+A confirmação usa a [cota de autenticação específica](security/auth-rate-limiting.md).
+
+Esses controles não invalidam eventos antigos de lembretes (#243), nem implementam
+as cotas e a autorização de mídia para usuários privados sem vínculo (#244).
+
 ## Interpretação de mensagens
 
 `TelegramIntentService` funciona como fachada e normaliza a mensagem antes de delegar para parsers especializados:
@@ -80,3 +97,18 @@ O modo `memory` perde essas pendências ao reiniciar. Redis indisponível não d
 ser contornado criando outra chave ou usando memória automaticamente.
 
 Veja [contrato, retenção e limites de idempotência](transaction-idempotency.md#confirmações-do-telegram).
+
+## Validação local das correções #241 e #242
+
+Em 26/11/2026, `./mvnw -o clean verify` passou na API com 590 testes e no módulo
+do bot com 206 testes, sem falhas, erros ou skips. As execuções usaram Docker local
+via Colima, configurado conforme [Desenvolvimento local](development.md#testes-e-qualidade).
+A primeira tentativa das suítes completas falhou por socket Docker inativo; ambas
+passaram após apontar o Testcontainers para o socket correto.
+
+Os testes novos cobrem rejeição de grupos e remetentes inválidos antes dos handlers,
+transporte do token pelo cliente do bot, confirmação sem token, expiração, replay
+sequencial e concorrente, IDs não positivos, cota excedida e falha do contador.
+O teste novo de concorrência do vínculo usa H2; as integrações existentes também
+validaram PostgreSQL, Redis e RabbitMQ em containers isolados. Não houve teste ou
+implantação no servidor remoto, nem chamada real ao Telegram.

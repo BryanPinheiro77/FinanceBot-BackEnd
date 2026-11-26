@@ -12,6 +12,9 @@ import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -31,6 +34,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -186,6 +190,18 @@ class UserServiceTest {
     @Nested
     @DisplayName("confirmTelegramLink")
     class ConfirmTelegramLinkTests {
+
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(longs = {0L, -100L})
+        void rejeitaIdentidadeNaoPessoalAntesDeConsultarCodigo(Long telegramId) {
+            var request = new TelegramLinkConfirmRequest("FIN-ABC123", telegramId, "teste");
+
+            assertThatThrownBy(() -> userService.confirmTelegramLink(request))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            verifyNoInteractions(userRepository);
+        }
 
         @Test
         @DisplayName("deve confirmar vinculo do Telegram com sucesso")

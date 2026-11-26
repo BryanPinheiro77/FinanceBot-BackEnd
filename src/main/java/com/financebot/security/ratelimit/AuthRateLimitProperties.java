@@ -20,6 +20,7 @@ public class AuthRateLimitProperties {
     private String webProxySecret = "";
     @Valid @NotNull private Rule login = new Rule(10, 60);
     @Valid @NotNull private Rule register = new Rule(5, 3600);
+    @Valid @NotNull private Rule telegramLink = new Rule(30, 60);
     @NotNull private List<String> trustedProxies = List.of();
 
     @Getter

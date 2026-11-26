@@ -17,6 +17,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findByTelegramLinkCode(String telegramLinkCode);
 
     boolean existsByTelegramId(Long telegramId);

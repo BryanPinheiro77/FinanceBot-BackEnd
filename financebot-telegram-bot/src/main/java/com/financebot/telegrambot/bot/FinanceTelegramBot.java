@@ -65,8 +65,17 @@ public class FinanceTelegramBot implements LongPollingUpdateConsumer {
                 continue;
             }
 
+            // A identidade financeira só é aceita de um remetente humano em chat privado.
+            if (message.getChat() == null || !"private".equals(message.getChat().getType())
+                    || message.getFrom() == null || !Boolean.FALSE.equals(message.getFrom().getIsBot())
+                    || message.getFrom().getId() == null || message.getFrom().getId() <= 0
+                    || !message.getFrom().getId().equals(message.getChatId())
+                    || message.getSenderChat() != null) {
+                continue;
+            }
+
             String chatId = message.getChatId().toString();
-            Long telegramId = message.getChatId();
+            Long telegramId = message.getFrom().getId();
             String telegramUsername = message.getFrom() != null
                     ? message.getFrom().getUserName()
                     : null;

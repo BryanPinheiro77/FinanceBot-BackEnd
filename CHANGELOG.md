@@ -4,6 +4,15 @@ As versões do produto seguem as [regras de release](docs/releases.md). O histó
 
 ## [Unreleased]
 
+### Security
+
+- Bloqueados vínculo e operações pessoais em grupos, supergrupos e canais do
+  Telegram; texto e mídia exigem chat privado com remetente humano coerente (#241).
+- Confirmação do vínculo exige o token interno do bot, rejeita IDs não positivos
+  e aplica cota independente em Redis; código consumido sob bloqueio transacional
+  para impedir reutilização concorrente (#242). Sem migration; verificar o token
+  compartilhado antes da implantação.
+
 ## v1.14.0 — 2026-11-05
 
 ### Added

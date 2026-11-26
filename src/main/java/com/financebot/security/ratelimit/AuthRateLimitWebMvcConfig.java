@@ -14,6 +14,6 @@ public class AuthRateLimitWebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(interceptor).addPathPatterns("/auth/**");
+        registry.addInterceptor(interceptor).addPathPatterns("/auth/**", "/users/telegram/confirm-link");
     }
 }

@@ -14,6 +14,6 @@ public class TelegramInternalWebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(telegramInternalAuthenticationInterceptor)
-                .addPathPatterns("/telegram/**");
+                .addPathPatterns("/telegram/**", "/users/telegram/confirm-link").order(-100);
     }
 }

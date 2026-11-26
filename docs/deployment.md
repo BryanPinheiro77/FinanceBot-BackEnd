@@ -44,7 +44,21 @@ No GitHub, configure a variável de repositório `FINANCEBOT_DEPLOY_PATH` com o 
 
 Para receber notificação quando o deploy ou algum health check falhar, configure o secret `DEPLOY_FAILURE_WEBHOOK_URL` com um webhook privado compatível. Se o secret não existir, o workflow apenas registra que a notificação foi ignorada.
 
-O endpoint público de confirmação inicial do vínculo Telegram permanece em `/users/telegram/confirm-link`. Os demais endpoints de `/telegram/**` exigem o header interno enviado pelo bot.
+A confirmação do vínculo em `POST /users/telegram/confirm-link` exige
+`X-Internal-Service-Token`, assim como `/telegram/**`. O bot existente já envia
+esse header; confirme que `TELEGRAM_INTERNAL_TOKEN` está configurado com o mesmo
+valor na API e no bot antes da implantação. Chamadas diretas de clientes web não
+são autorizadas, mesmo com código válido ou JWT de usuário. O fluxo web deve gerar
+o código autenticado e orientar sua confirmação no chat privado com o bot.
+
+A confirmação tem cota própria em Redis, padrão de 30 tentativas por 60 segundos
+por IP de origem. Como o bot concentra chamadas, usuários podem compartilhar essa
+cota. Ajustes opcionais: `FINANCEBOT_AUTH_TELEGRAM_LINK_MAX_REQUESTS` e
+`FINANCEBOT_AUTH_TELEGRAM_LINK_WINDOW_SECONDS`. Falha no contador retorna `503`;
+cota excedida retorna `429`. Sem nova migration. Grupos já vinculados não são
+removidos automaticamente; sua existência no servidor permanece pendente de
+verificação autorizada. O bloqueio de entrada no bot não resolve eventos de
+lembretes antigos, acompanhados na #243.
 
 Criação inicial da rede:
 

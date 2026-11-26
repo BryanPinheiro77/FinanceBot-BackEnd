@@ -64,6 +64,10 @@ public class UserService {
 
     @Transactional
     public TelegramLinkConfirmResponse confirmTelegramLink(TelegramLinkConfirmRequest request) {
+        if (request.telegramId() == null || request.telegramId() <= 0) {
+            throw new IllegalArgumentException("O vínculo exige um usuário Telegram de chat privado");
+        }
+
         User user = userRepository.findByTelegramLinkCode(request.linkCode())
                 .orElseThrow(() -> new EntityNotFoundException("Código de vínculo inválido"));
 

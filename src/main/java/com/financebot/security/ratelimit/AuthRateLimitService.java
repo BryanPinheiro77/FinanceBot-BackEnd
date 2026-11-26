@@ -14,6 +14,7 @@ public class AuthRateLimitService {
         AuthRateLimitProperties.Rule rule = switch (operation) {
             case "login" -> properties.getLogin();
             case "register" -> properties.getRegister();
+            case "telegramLink" -> properties.getTelegramLink();
             default -> throw new IllegalArgumentException("Operação de autenticação inválida");
         };
         return counter.acquire(operation, clientIp, rule);

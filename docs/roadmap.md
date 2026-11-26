@@ -69,3 +69,14 @@ Backup contínuo permanece pendente.
 Há subtarefas abertas que podem sobrepor entregas já publicadas. Antes de iniciar uma, conferir o código e os critérios para evitar duplicar trabalho; não tratá-las como concluídas apenas pelo título.
 
 Atualizar este documento no PR que muda o estado de uma frente e reconciliá-lo antes de cada promoção, conforme [Governança de releases](releases.md). Consulte as [issues abertas](https://github.com/BryanPinheiro77/FinanceBot-BackEnd/issues) para o estado detalhado e o [changelog](../CHANGELOG.md) para o histórico.
+
+## Segurança do vínculo Telegram — em desenvolvimento
+
+- #241 e #242: correções locais de identidade pessoal, confirmação autenticada pelo
+  bot, cota de tentativas e consumo único do código; publicação pendente.
+- #243, #244 e #245: revalidação de lembretes, proteção do processamento de mídia e
+  limite de parcelas permanecem pendentes.
+- #247: validar rate limiting em eventuais instalações antigas.
+- #246: inspeção de imagens/caches da instalação antiga fica por último, conforme
+  planejamento do mantenedor; depende de acesso ao host ou evidência obtida nele.
+  Sem confirmação de exposição de credenciais.
