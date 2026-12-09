@@ -57,3 +57,18 @@ rotação, revogação por sessão no logout e inatividade de 1 hora com aviso d
 segundos. Consultar endpoints, cookies, concorrência entre abas e publicação
 coordenada em [sessão web](security/web-session.md#access-token-refresh-e-ociosidade).
 A interface é implementada exclusivamente no repositório FinanceBot-FrontEnd.
+
+## Confirmação segura do vínculo Telegram (#241 e #242)
+
+O consumidor web gera o código pela rota autenticada existente
+`POST /users/me/telegram-link-code` e orienta `/conectar CODIGO` no chat privado do
+bot. `POST /users/telegram/confirm-link` é exclusivo do serviço do bot e exige
+`X-Internal-Service-Token`; nem o código nem um JWT autorizam confirmação direta
+pelo navegador. O token interno não deve ser exposto ao frontend. Os DTOs de
+geração do código e consulta do perfil permanecem iguais.
+
+## Limite de criação de parcelas (#245)
+
+A API aceita no máximo 360 parcelas por plano, inclusive ao registrar parcelas
+restantes. Quantidade acima do teto retorna HTTP 400 sem expandir o plano. O
+consumidor deve validar esse teto e apresentar o erro retornado pela API.

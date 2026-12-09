@@ -25,6 +25,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class TelegramMediaMessageHandlerTest {
 
+    @Mock private MediaProcessingGuard guard;
     @Mock private DocumentTextExtractor extractor;
     @Mock private ImageTextExtractor imageExtractor;
     @Mock private AudioTextExtractor audioExtractor;
@@ -35,7 +36,9 @@ class TelegramMediaMessageHandlerTest {
 
     @BeforeEach
     void setUp() {
-        handler = new TelegramMediaMessageHandler(extractor, imageExtractor, audioExtractor, downloader, commandService);
+        handler = new TelegramMediaMessageHandler(guard, extractor, imageExtractor, audioExtractor, downloader, commandService);
+        org.mockito.Mockito.lenient().when(guard.process(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(call -> ((java.util.concurrent.Callable<String>) call.getArgument(1)).call());
     }
 
     @Test
@@ -117,6 +120,14 @@ class TelegramMediaMessageHandlerTest {
         String response = handler.handle(message, 123L, "bryan", "Bryan");
 
         assertThat(response).isEqualTo("Preview");
+    }
+
+    @Test
+    void semAutorizacaoOuCotaNaoBaixaNemExtraiMidia() {
+        org.mockito.Mockito.doReturn("Acesso negado").when(guard).process(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+        assertThat(handler.handle(Message.builder().document(pdfDocument()).build(), 123L, "teste", "Teste"))
+                .isEqualTo("Acesso negado");
+        org.mockito.Mockito.verifyNoInteractions(downloader, extractor, imageExtractor, audioExtractor, commandService);
     }
 
     private Document pdfDocument() {

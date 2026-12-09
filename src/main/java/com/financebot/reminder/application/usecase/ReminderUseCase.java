@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -69,13 +70,17 @@ public class ReminderUseCase {
     }
 
     @Transactional
-    public boolean isCurrentDelivery(Long id, LocalDate reminderDate) {
+    public Optional<Reminder> authorizeDelivery(Long id, LocalDate reminderDate,
+                                               Long telegramId, Long telegramLinkVersion) {
+        if (reminderDate == null || telegramId == null || telegramId <= 0
+                || telegramLinkVersion == null || telegramLinkVersion < 0) return Optional.empty();
         return persistencePort.findById(id)
                 .filter(Reminder::isActive)
                 .filter(reminder -> reminder.getSentAt() == null)
                 .filter(reminder -> reminder.getClaimedAt() != null)
                 .filter(reminder -> reminderDate.equals(reminder.getReminderDate()))
-                .isPresent();
+                .filter(reminder -> telegramId.equals(reminder.getTelegramId()))
+                .filter(reminder -> telegramLinkVersion.equals(reminder.getTelegramLinkVersion()));
     }
 
     @Transactional

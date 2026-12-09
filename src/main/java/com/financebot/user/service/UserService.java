@@ -49,7 +49,7 @@ public class UserService {
 
     @Transactional
     public TelegramLinkCodeResponse generateTelegramLinkCode(Authentication authentication) {
-        User user = authenticatedUserResolver.resolve(authentication);
+        User user = authenticatedUserResolver.resolveForUpdate(authentication);
 
         String code = TELEGRAM_CODE_PREFIX + generateRandomCode();
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(TELEGRAM_CODE_EXPIRATION_MINUTES);
@@ -64,6 +64,10 @@ public class UserService {
 
     @Transactional
     public TelegramLinkConfirmResponse confirmTelegramLink(TelegramLinkConfirmRequest request) {
+        if (request.telegramId() == null || request.telegramId() <= 0) {
+            throw new IllegalArgumentException("O vínculo exige um usuário Telegram de chat privado");
+        }
+
         User user = userRepository.findByTelegramLinkCode(request.linkCode())
                 .orElseThrow(() -> new EntityNotFoundException("Código de vínculo inválido"));
 
@@ -85,6 +89,7 @@ public class UserService {
             throw new IllegalArgumentException("Este Telegram já está vinculado a outra conta");
         }
 
+        user.setTelegramLinkVersion(Math.incrementExact(user.getTelegramLinkVersion()));
         user.setTelegramId(request.telegramId());
         user.setTelegramLinkCode(null);
         user.setTelegramLinkCodeExpiresAt(null);
@@ -96,8 +101,9 @@ public class UserService {
 
     @Transactional
     public void disconnectTelegram(Authentication authentication) {
-        User user = authenticatedUserResolver.resolve(authentication);
+        User user = authenticatedUserResolver.resolveForUpdate(authentication);
 
+        user.setTelegramLinkVersion(Math.incrementExact(user.getTelegramLinkVersion()));
         user.setTelegramId(null);
         user.setTelegramLinkCode(null);
         user.setTelegramLinkCodeExpiresAt(null);

@@ -102,10 +102,12 @@ class ReminderUseCaseTest {
         reminder.setId(3L);
         reminder.setReminderDate(date);
         reminder.setClaimedAt(LocalDateTime.now());
+        reminder.setTelegramId(123L);
+        reminder.setTelegramLinkVersion(0L);
         when(persistencePort.findById(3L)).thenReturn(Optional.of(reminder));
 
-        assertThat(useCase.isCurrentDelivery(3L, date)).isTrue();
-        assertThat(useCase.isCurrentDelivery(3L, date.plusDays(1))).isFalse();
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 0L)).isPresent();
+        assertThat(useCase.authorizeDelivery(3L, date.plusDays(1), 123L, 0L)).isEmpty();
     }
 
     @Test
@@ -116,7 +118,37 @@ class ReminderUseCaseTest {
         reminder.setReminderDate(date);
         when(persistencePort.findById(3L)).thenReturn(Optional.of(reminder));
 
-        assertThat(useCase.isCurrentDelivery(3L, date)).isFalse();
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 0L)).isEmpty();
+    }
+
+    @Test
+    void rejeitaDesvinculacaoTrocaERevinculoAoMesmoTelegram() {
+        LocalDate date = LocalDate.now();
+        Reminder reminder = new Reminder();
+        reminder.setId(3L);
+        reminder.setReminderDate(date);
+        reminder.setClaimedAt(LocalDateTime.now());
+        reminder.setTelegramLinkVersion(1L);
+        when(persistencePort.findById(3L)).thenReturn(Optional.of(reminder));
+
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 0L)).isEmpty();
+        reminder.setTelegramId(456L);
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 0L)).isEmpty();
+        reminder.setTelegramId(123L);
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 0L)).isEmpty();
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, 1L)).contains(reminder);
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, null)).isEmpty();
+    }
+
+    @Test
+    void rejeitaAutorizacaoIncompletaSemConsultarPersistencia() {
+        LocalDate date = LocalDate.now();
+        assertThat(useCase.authorizeDelivery(3L, null, 123L, 0L)).isEmpty();
+        assertThat(useCase.authorizeDelivery(3L, date, null, 0L)).isEmpty();
+        assertThat(useCase.authorizeDelivery(3L, date, -123L, 0L)).isEmpty();
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, null)).isEmpty();
+        assertThat(useCase.authorizeDelivery(3L, date, 123L, -1L)).isEmpty();
+        verifyNoMoreInteractions(persistencePort, referencePort);
     }
 
     @Test

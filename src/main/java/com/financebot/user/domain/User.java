@@ -15,6 +15,7 @@ import java.util.List;
 import com.financebot.security.crypto.EncryptedBigDecimalConverter;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(
         name = "users",
         uniqueConstraints = {
@@ -59,6 +60,9 @@ public class User implements UserDetails {
 
     @Column(name = "telegram_id", unique = true)
     private Long telegramId;
+
+    @Column(name = "telegram_link_version", nullable = false)
+    private long telegramLinkVersion;
 
     @Column(name = "financial_alerts_enabled", nullable = false)
     private boolean financialAlertsEnabled = true;

@@ -47,6 +47,22 @@ Se o SSH falhar, confira o Tailscale no Mac e no notebook e depois o serviço SS
 
 ## Inspeção segura
 
+### Espera pela rede na inicialização
+
+Se `systemd-networkd-wait-online.service` falhar em um notebook conectado por
+Wi-Fi, confira quais interfaces o serviço espera com
+`systemctl cat systemd-networkd-wait-online.service`. Uma interface de cabo sem
+conexão pode ser marcada com `optional: true` no bloco correspondente do Netplan.
+Faça backup antes de editar e preserve a configuração do Wi-Fi.
+
+Valide com `sudo netplan generate` e confira a configuração gerada do serviço.
+Quando a mudança afetar somente as interfaces aguardadas, recarregue as unidades
+com `sudo systemctl daemon-reload` e reinicie apenas
+`systemd-networkd-wait-online.service`. Confirme que o serviço está ativo, consulte
+`systemctl --failed --no-pager` e teste uma nova conexão SSH. A indicação
+`Required For Online` de `networkctl` isoladamente não comprova quais interfaces
+o serviço gerado pelo Netplan está aguardando.
+
 Use `docker compose -f compose.prod.yml ps` para ver o estado dos serviços e `docker logs --tail=100 <container>` para consultar logs recentes.
 
 Nunca cole `.env`, tokens, IPs privados, nomes de host ou logs com dados sensíveis em issues, PRs ou documentação pública.

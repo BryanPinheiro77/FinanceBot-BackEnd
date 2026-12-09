@@ -6,6 +6,10 @@ public record PendingReminderResponse(
         Long id,
         Long telegramId,
         String description,
-        LocalDate reminderDate
+        LocalDate reminderDate,
+        Long telegramLinkVersion
 ) {
+    public PendingReminderResponse(Long id, Long telegramId, String description, LocalDate reminderDate) {
+        this(id, telegramId, description, reminderDate, null);
+    }
 }

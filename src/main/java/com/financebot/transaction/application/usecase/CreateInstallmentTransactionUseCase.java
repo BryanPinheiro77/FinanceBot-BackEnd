@@ -31,6 +31,12 @@ public class CreateInstallmentTransactionUseCase {
 
     @Transactional
     public InstallmentTransactionResponse execute(CreateInstallmentTransactionCommand command) {
+        InstallmentPlanFactory.validate(command.type(), command.totalInstallments());
+        Account account = userResourceResolver.resolveAccount(command.accountId(), command.user().getId());
+        Category category = userResourceResolver.resolveCategory(command.categoryId(), command.user().getId());
+
+        transactionCategoryValidator.validate(category, command.type());
+
         InstallmentPlan plan = installmentPlanFactory.create(
                 command.totalAmount(),
                 command.description(),
@@ -38,11 +44,6 @@ public class CreateInstallmentTransactionUseCase {
                 command.type(),
                 command.totalInstallments()
         );
-
-        Account account = userResourceResolver.resolveAccount(command.accountId(), command.user().getId());
-        Category category = userResourceResolver.resolveCategory(command.categoryId(), command.user().getId());
-
-        transactionCategoryValidator.validate(category, command.type());
 
         List<Transaction> transactions = plan.items().stream()
                 .map(item -> installmentTransactionBuilder.build(

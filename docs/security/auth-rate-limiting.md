@@ -2,12 +2,18 @@
 
 A issue [#132](https://github.com/BryanPinheiro77/FinanceBot-BackEnd/issues/132)
 adiciona limites independentes para `POST /auth/login` e `POST /auth/register`.
+A #242 estende o controle a `POST /users/telegram/confirm-link`, após autenticação
+do serviço do bot.
 O orçamento é por IP e operação, compartilhado entre réplicas da API pelo Redis.
 
 ## Comportamento
 
 - Login: até 10 requisições em 60 segundos por padrão.
 - Cadastro: até 5 requisições em 3600 segundos por padrão.
+- Confirmação Telegram: até 30 requisições em 60 segundos por padrão. O IP é o
+  da origem HTTP do bot, compartilhado entre seus usuários; a cota é independente
+  de login e cadastro. Chamadas sem token interno válido retornam `401` antes
+  de consultar o contador.
 - A primeira tentativa inicia a janela. Sucessos, erros de credenciais e payloads
   inválidos consomem a mesma cota; o corpo não é lido pelo limitador.
 - Ao exceder a cota, a API retorna `429`, `Content-Type: application/problem+json`,
@@ -43,6 +49,8 @@ As variáveis são opcionais, com os padrões abaixo. Não há novos secrets ou 
 | `FINANCEBOT_AUTH_LOGIN_WINDOW_SECONDS` | `60` | Janela de login |
 | `FINANCEBOT_AUTH_REGISTER_MAX_REQUESTS` | `5` | Cota de cadastro |
 | `FINANCEBOT_AUTH_REGISTER_WINDOW_SECONDS` | `3600` | Janela de cadastro |
+| `FINANCEBOT_AUTH_TELEGRAM_LINK_MAX_REQUESTS` | `30` | Cota de confirmação Telegram |
+| `FINANCEBOT_AUTH_TELEGRAM_LINK_WINDOW_SECONDS` | `60` | Janela de confirmação Telegram |
 | `FINANCEBOT_AUTH_TRUSTED_PROXIES` | vazio | IPs/CIDRs confiáveis, separados por vírgula |
 | `REDIS_CONNECT_TIMEOUT` | `2s` | Prazo para conectar ao Redis na API |
 | `REDIS_TIMEOUT` | `2s` | Prazo dos comandos Redis na API |

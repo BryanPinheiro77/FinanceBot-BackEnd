@@ -4,6 +4,34 @@ As versões do produto seguem as [regras de release](docs/releases.md). O histó
 
 ## [Unreleased]
 
+### Security
+
+- Bloqueados vínculo e operações pessoais em grupos, supergrupos e canais do
+  Telegram; texto e mídia exigem chat privado com remetente humano coerente (#241).
+- Confirmação do vínculo exige o token interno do bot, rejeita IDs não positivos
+  e aplica cota independente em Redis; código consumido sob bloqueio transacional
+  para impedir reutilização concorrente (#242). Sem migration; verificar o token
+  compartilhado antes da implantação.
+
+- Lembretes revalidam destino e versão do vínculo antes do envio e usam o conteúdo
+  atual da API; eventos anteriores à desvinculação não voltam a ser autorizados
+  após reconectar o mesmo Telegram (#243). Nova migration V19 e atualização
+  coordenada de API/bot; consumidores antigos não entregam pelo contrato anterior.
+- Parcelamentos limitados a 360 no DTO e domínio, incluindo parcelas restantes,
+  com conta/categoria validadas antes da expansão (#245).
+- Mídia exige vínculo antes do download, cotas e orçamento reservado em Redis,
+  concorrência limitada e prazo de processamento; PDFs limitados também por
+  páginas e texto extraído (#244). Redis é obrigatório para processamento de mídia.
+  O orçamento é conservador/configurável e não representa aferição da fatura.
+
+### Tests
+
+- Validação local das correções #243–#245 com `clean verify`: 601 testes da API e
+  224 do bot, sem falhas, erros ou skips. Inclui migration V19 em PostgreSQL
+  descartável, revogação/troca de vínculo, limites REST/Telegram e cotas de mídia
+  com Redis real. Evidências e limites da inspeção operacional #246/#247 em
+  `docs/security/security-issues-follow-up.md`.
+
 ## v1.14.0 — 2026-11-05
 
 ### Added

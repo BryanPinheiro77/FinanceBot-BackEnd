@@ -6,6 +6,10 @@ public record ReminderNotificationEvent(
         Long reminderId,
         Long telegramId,
         String description,
-        LocalDate reminderDate
+        LocalDate reminderDate,
+        Long telegramLinkVersion
 ) {
+    public ReminderNotificationEvent(Long reminderId, Long telegramId, String description, LocalDate reminderDate) {
+        this(reminderId, telegramId, description, reminderDate, null);
+    }
 }

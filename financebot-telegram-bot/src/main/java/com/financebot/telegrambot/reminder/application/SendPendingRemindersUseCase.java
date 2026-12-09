@@ -14,10 +14,11 @@ public class SendPendingRemindersUseCase {
 
     public ReminderDeliveryResult execute(PendingReminderResponse reminder) {
         try {
-            if (!reminderGateway.isDeliverable(reminder.id(), reminder.reminderDate())) {
+            PendingReminderResponse authorized = reminderGateway.authorizeDelivery(reminder);
+            if (authorized == null) {
                 return ReminderDeliveryResult.SKIPPED;
             }
-            if (notificationPort.send(reminder)) {
+            if (notificationPort.send(authorized)) {
                 reminderGateway.markReminderSent(reminder.id());
                 return ReminderDeliveryResult.DELIVERED;
             }

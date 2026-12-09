@@ -8,6 +8,7 @@
 - [Privacidade](../PRIVACY.md)
 - [Proteção de dados](security/data-protection.md)
 - [Isolamento entre usuários](security/user-isolation.md)
+- [Correções de segurança #241–#247](security/security-issues-follow-up.md)
 - [Limites de autenticação](security/auth-rate-limiting.md)
 - [Contrato de sessão web](security/web-session.md)
 - [Rotação de chaves](security/key-rotation.md)

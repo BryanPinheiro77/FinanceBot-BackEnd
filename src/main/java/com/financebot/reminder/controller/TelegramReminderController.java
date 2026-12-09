@@ -35,13 +35,25 @@ public class TelegramReminderController {
     public List<PendingReminderResponse> findPending() {
         return reminderUseCase.claimPending(LocalDate.now()).stream()
                 .map(reminder -> new PendingReminderResponse(
-                        reminder.getId(), reminder.getTelegramId(), reminder.getDescription(), reminder.getReminderDate()
+                        reminder.getId(), reminder.getTelegramId(), reminder.getDescription(), reminder.getReminderDate(), reminder.getTelegramLinkVersion()
                 )).toList();
     }
 
     @GetMapping("/{id}/deliverable")
     public boolean isDeliverable(@PathVariable Long id, @RequestParam LocalDate reminderDate) {
-        return reminderUseCase.isCurrentDelivery(id, reminderDate);
+        // Consumidores antigos não carregam a versão do vínculo e não podem autorizar entrega.
+        return false;
+    }
+
+    @GetMapping("/{id}/delivery")
+    public org.springframework.http.ResponseEntity<PendingReminderResponse> authorizeDelivery(
+            @PathVariable Long id, @RequestParam LocalDate reminderDate,
+            @RequestParam Long telegramId, @RequestParam Long telegramLinkVersion) {
+        return reminderUseCase.authorizeDelivery(id, reminderDate, telegramId, telegramLinkVersion)
+                .map(reminder -> org.springframework.http.ResponseEntity.ok(new PendingReminderResponse(
+                        reminder.getId(), reminder.getTelegramId(), reminder.getDescription(),
+                        reminder.getReminderDate(), reminder.getTelegramLinkVersion())))
+                .orElseGet(() -> org.springframework.http.ResponseEntity.noContent().build());
     }
 
     @PatchMapping("/{id}/sent")

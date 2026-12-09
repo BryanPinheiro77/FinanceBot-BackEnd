@@ -1,6 +1,7 @@
 package com.financebot.security.ratelimit;
 
 import com.financebot.auth.controller.AuthController;
+import com.financebot.user.controller.UserController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -26,10 +27,17 @@ public class AuthRateLimitInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws IOException {
-        if (!(handler instanceof HandlerMethod method) || !"POST".equals(request.getMethod())
-                || !AuthController.class.isAssignableFrom(method.getBeanType())) return true;
-        String operation = method.getMethod().getName();
-        if (!operation.equals("login") && !operation.equals("register")) return true;
+        if (!(handler instanceof HandlerMethod method) || !"POST".equals(request.getMethod())) return true;
+        String operation;
+        if (UserController.class.isAssignableFrom(method.getBeanType())
+                && method.getMethod().getName().equals("confirmTelegramLink")) {
+            operation = "telegramLink";
+        } else if (AuthController.class.isAssignableFrom(method.getBeanType())
+                && (method.getMethod().getName().equals("login") || method.getMethod().getName().equals("register"))) {
+            operation = method.getMethod().getName();
+        } else {
+            return true;
+        }
 
         long retryAfter;
         try {

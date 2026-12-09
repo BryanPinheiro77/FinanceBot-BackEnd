@@ -121,19 +121,12 @@ class CreateInstallmentTransactionUseCaseTest {
                 user
         );
 
-        when(installmentPlanFactory.create(
-                command.totalAmount(),
-                command.description(),
-                command.firstInstallmentDate(),
-                command.type(),
-                command.totalInstallments()
-        )).thenThrow(new IllegalArgumentException("Installment transactions are allowed only for expenses"));
 
         assertThatThrownBy(() -> createInstallmentTransactionUseCase.execute(command))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Installment transactions are allowed only for expenses");
 
-        verifyNoInteractions(userResourceResolver, transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, userResourceResolver, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -154,19 +147,12 @@ class CreateInstallmentTransactionUseCaseTest {
                 user
         );
 
-        when(installmentPlanFactory.create(
-                command.totalAmount(),
-                command.description(),
-                command.firstInstallmentDate(),
-                command.type(),
-                command.totalInstallments()
-        )).thenThrow(new IllegalArgumentException("Total installments must be at least 2"));
 
         assertThatThrownBy(() -> createInstallmentTransactionUseCase.execute(command))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Total installments must be at least 2");
 
-        verifyNoInteractions(userResourceResolver, transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, userResourceResolver, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -178,13 +164,6 @@ class CreateInstallmentTransactionUseCaseTest {
         CreateInstallmentTransactionCommand command = buildInstallmentCommand(user);
         InstallmentPlan plan = buildInstallmentPlan();
 
-        when(installmentPlanFactory.create(
-                command.totalAmount(),
-                command.description(),
-                command.firstInstallmentDate(),
-                command.type(),
-                command.totalInstallments()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L))
                 .thenThrow(new EntityNotFoundException("Account not found"));
 
@@ -193,7 +172,7 @@ class CreateInstallmentTransactionUseCaseTest {
                 .hasMessage("Account not found");
 
         verify(userResourceResolver, never()).resolveCategory(any(), any());
-        verifyNoInteractions(transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -206,13 +185,6 @@ class CreateInstallmentTransactionUseCaseTest {
         CreateInstallmentTransactionCommand command = buildInstallmentCommand(user);
         InstallmentPlan plan = buildInstallmentPlan();
 
-        when(installmentPlanFactory.create(
-                command.totalAmount(),
-                command.description(),
-                command.firstInstallmentDate(),
-                command.type(),
-                command.totalInstallments()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L)).thenReturn(account);
         when(userResourceResolver.resolveCategory(20L, 1L))
                 .thenThrow(new EntityNotFoundException("Category not found"));
@@ -221,7 +193,7 @@ class CreateInstallmentTransactionUseCaseTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessage("Category not found");
 
-        verifyNoInteractions(transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -235,13 +207,6 @@ class CreateInstallmentTransactionUseCaseTest {
         CreateInstallmentTransactionCommand command = buildInstallmentCommand(user);
         InstallmentPlan plan = buildInstallmentPlan();
 
-        when(installmentPlanFactory.create(
-                command.totalAmount(),
-                command.description(),
-                command.firstInstallmentDate(),
-                command.type(),
-                command.totalInstallments()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L)).thenReturn(account);
         when(userResourceResolver.resolveCategory(20L, 1L)).thenReturn(category);
 
@@ -253,7 +218,7 @@ class CreateInstallmentTransactionUseCaseTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Category type does not match transaction type");
 
-        verifyNoInteractions(transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 

@@ -40,7 +40,7 @@ class PublishPendingReminderNotificationsUseCaseTest {
 
         ArgumentCaptor<ReminderNotificationEvent> event = ArgumentCaptor.forClass(ReminderNotificationEvent.class);
         verify(publisherPort).publish(event.capture());
-        assertThat(event.getValue()).isEqualTo(new ReminderNotificationEvent(1L, 123L, "Pagar aluguel", date));
+        assertThat(event.getValue()).isEqualTo(new ReminderNotificationEvent(1L, 123L, null, date, 0L));
         assertThat(result).isEqualTo(new ReminderPublicationResult(1, 0));
     }
 
@@ -64,6 +64,7 @@ class PublishPendingReminderNotificationsUseCaseTest {
         Reminder reminder = new Reminder();
         reminder.setId(id);
         reminder.setTelegramId(telegramId);
+        reminder.setTelegramLinkVersion(0L);
         reminder.setDescription(description);
         reminder.setReminderDate(date);
         return reminder;
