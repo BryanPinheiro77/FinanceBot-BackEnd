@@ -42,12 +42,13 @@ class TelegramUserApplicationUseCaseTest {
     void shouldDisconnectTelegramLink() {
         User user = user();
         user.setTelegramLinkCode("code");
-        when(userRepository.findByTelegramId(10L)).thenReturn(Optional.of(user));
+        when(userRepository.lockByTelegramId(10L)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
 
         useCase.disconnect(10L);
 
         assertThat(user.getTelegramId()).isNull();
+        assertThat(user.getTelegramLinkVersion()).isEqualTo(1L);
         assertThat(user.getTelegramLinkCode()).isNull();
         verify(userRepository).save(user);
     }

@@ -66,3 +66,9 @@ bot. `POST /users/telegram/confirm-link` é exclusivo do serviço do bot e exige
 `X-Internal-Service-Token`; nem o código nem um JWT autorizam confirmação direta
 pelo navegador. O token interno não deve ser exposto ao frontend. Os DTOs de
 geração do código e consulta do perfil permanecem iguais.
+
+## Limite de criação de parcelas (#245)
+
+A API aceita no máximo 360 parcelas por plano, inclusive ao registrar parcelas
+restantes. Quantidade acima do teto retorna HTTP 400 sem expandir o plano. O
+consumidor deve validar esse teto e apresentar o erro retornado pela API.

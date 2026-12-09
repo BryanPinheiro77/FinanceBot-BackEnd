@@ -26,7 +26,8 @@ public class RabbitReminderNotificationPublisher implements ReminderNotification
                 event.reminderId(),
                 event.telegramId(),
                 event.description(),
-                event.reminderDate().toString()
+                event.reminderDate().toString(),
+                event.telegramLinkVersion()
         );
         rabbitTemplate.convertAndSend(
                 QueueNames.NOTIFICATION_EXCHANGE,

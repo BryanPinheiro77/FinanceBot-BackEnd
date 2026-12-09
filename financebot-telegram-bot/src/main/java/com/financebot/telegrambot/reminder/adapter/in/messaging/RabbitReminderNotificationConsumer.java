@@ -38,7 +38,7 @@ public class RabbitReminderNotificationConsumer {
 
     private void consumeWithCorrelation(ReminderNotificationMessage message) {
         if (message == null || message.reminderId() == null || message.telegramId() == null
-                || message.description() == null || message.description().isBlank()) {
+                || message.telegramLinkVersion() == null) {
             LOGGER.warn("Discarding invalid reminder notification message");
             metrics.recordReminderDelivery("invalid");
             return;
@@ -49,7 +49,8 @@ public class RabbitReminderNotificationConsumer {
                     message.reminderId(),
                     message.telegramId(),
                     message.description(),
-                    LocalDate.parse(message.reminderDate())
+                    LocalDate.parse(message.reminderDate()),
+                    message.telegramLinkVersion()
             );
         } catch (DateTimeParseException | NullPointerException exception) {
             LOGGER.warn("Discarding invalid reminder notification message");

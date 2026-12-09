@@ -61,6 +61,15 @@ class TelegramReminderControllerTest {
     }
 
     @Test
+    void consumidorLegadoNaoAutorizaEntregaSemVersaoDoVinculo() throws Exception {
+        mockMvc.perform(get("/telegram/reminders/1/deliverable")
+                        .queryParam("reminderDate", "2026-10-08"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("false"));
+        org.mockito.Mockito.verifyNoInteractions(reminderUseCase);
+    }
+
+    @Test
     void claimsPendingReminders() throws Exception {
         when(reminderUseCase.claimPending(any())).thenReturn(List.of(
                 reminder(1L, "Pagar aluguel", LocalDate.of(2026, 10, 8))
@@ -85,12 +94,27 @@ class TelegramReminderControllerTest {
     @Test
     void checksWhetherQueuedDeliveryIsStillCurrent() throws Exception {
         LocalDate reminderDate = LocalDate.of(2026, 10, 8);
-        when(reminderUseCase.isCurrentDelivery(1L, reminderDate)).thenReturn(true);
 
         mockMvc.perform(get("/telegram/reminders/1/deliverable")
                         .queryParam("reminderDate", "2026-10-08"))
                 .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("true"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("false"));
+    }
+
+    @Test
+    void entregaAutorizadaRetornaConteudoAtualEOu204QuandoRevogada() throws Exception {
+        LocalDate date = LocalDate.of(2026, 10, 8);
+        Reminder current = reminder(1L, "Conteúdo atual", date);
+        current.setTelegramLinkVersion(7L);
+        when(reminderUseCase.authorizeDelivery(1L,date,123L,7L)).thenReturn(java.util.Optional.of(current));
+        when(reminderUseCase.authorizeDelivery(1L,date,123L,6L)).thenReturn(java.util.Optional.empty());
+        mockMvc.perform(get("/telegram/reminders/1/delivery").queryParam("reminderDate","2026-10-08")
+                        .queryParam("telegramId","123").queryParam("telegramLinkVersion","7"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.description").value("Conteúdo atual"))
+                .andExpect(jsonPath("$.telegramLinkVersion").value(7));
+        mockMvc.perform(get("/telegram/reminders/1/delivery").queryParam("reminderDate","2026-10-08")
+                        .queryParam("telegramId","123").queryParam("telegramLinkVersion","6"))
+                .andExpect(status().isNoContent());
     }
 
     private Reminder reminder(Long id, String description, LocalDate date) {

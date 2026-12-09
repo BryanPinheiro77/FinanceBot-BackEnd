@@ -17,6 +17,27 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PdfBoxDocumentTextExtractorTest {
 
     @Test
+    void rejeitaPdfComMaisDeCemPaginas() throws Exception {
+        try (var pdf = new org.apache.pdfbox.pdmodel.PDDocument();
+             var bytes = new java.io.ByteArrayOutputStream()) {
+            for (int page = 0; page < 101; page++) pdf.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            pdf.save(bytes);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> new PdfBoxDocumentTextExtractor()
+                    .extract(new java.io.ByteArrayInputStream(bytes.toByteArray())))
+                    .isInstanceOf(com.financebot.telegrambot.media.application.exception.MediaExtractionException.class)
+                    .hasMessageContaining("100 páginas");
+        }
+    }
+
+    @Test
+    void rejeitaTextoExtraidoAcimaDoLimiteMesmoEmPdfPequeno() throws Exception {
+        byte[] pdf = pdfWithText("A".repeat(100_001));
+        assertThatThrownBy(() -> new PdfBoxDocumentTextExtractor().extract(new ByteArrayInputStream(pdf)))
+                .isInstanceOf(MediaExtractionException.class)
+                .hasMessage("Não foi possível extrair texto do PDF");
+    }
+
+    @Test
     void shouldExtractTextFromPdf() throws Exception {
         PdfBoxDocumentTextExtractor extractor = new PdfBoxDocumentTextExtractor(1024 * 1024);
 

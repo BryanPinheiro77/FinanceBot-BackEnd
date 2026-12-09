@@ -64,7 +64,7 @@ public class TelegramIntegrationController {
 
     @PostMapping("/transactions/installments")
     public void createInstallmentTransaction(
-            @RequestBody CreateInstallmentTransactionFromTelegramRequest request,
+            @RequestBody @Valid CreateInstallmentTransactionFromTelegramRequest request,
             @RequestHeader(value = "Idempotency-Key", required = false) String key
     ) {
         idempotency.execute(request.telegramId(),
@@ -74,7 +74,7 @@ public class TelegramIntegrationController {
 
     @PostMapping("/transactions/installments/existing")
     public void createExistingInstallmentTransaction(
-            @RequestBody CreateExistingInstallmentTransactionFromTelegramRequest request,
+            @RequestBody @Valid CreateExistingInstallmentTransactionFromTelegramRequest request,
             @RequestHeader(value = "Idempotency-Key", required = false) String key
     ) {
         idempotency.execute(request.telegramId(),

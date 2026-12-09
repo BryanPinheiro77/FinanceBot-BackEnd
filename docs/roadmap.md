@@ -74,9 +74,11 @@ Atualizar este documento no PR que muda o estado de uma frente e reconciliá-lo 
 
 - #241 e #242: correções locais de identidade pessoal, confirmação autenticada pelo
   bot, cota de tentativas e consumo único do código; publicação pendente.
-- #243, #244 e #245: revalidação de lembretes, proteção do processamento de mídia e
-  limite de parcelas permanecem pendentes.
-- #247: validar rate limiting em eventuais instalações antigas.
-- #246: inspeção de imagens/caches da instalação antiga fica por último, conforme
-  planejamento do mantenedor; depende de acesso ao host ou evidência obtida nele.
+- #243, #244 e #245: revalidação versionada de lembretes, proteção do processamento
+  de mídia e limite de parcelas implementados na branch de correções; validação e
+  publicação acompanhadas no [registro de segurança](security/security-issues-follow-up.md).
+- #247: inspeção passiva da instalação realizada; validar demais instalações e
+  comportamento operacional em ambiente isolado.
+- #246: imagens e armazenamento histórico inspecionados; tratamento das pendências
+  operacionais acompanhado em registro privado, antes da próxima release.
   Sem confirmação de exposição de credenciais.

@@ -15,6 +15,7 @@ public class Reminder {
     private LocalDateTime createdAt;
     private Long userId;
     private Long telegramId;
+    private Long telegramLinkVersion;
     private Long recurringTransactionId;
 
     public void markSent() { sentAt = LocalDateTime.now(); claimedAt = null; active = false; }
@@ -40,6 +41,8 @@ public class Reminder {
     public void setUserId(Long userId) { this.userId = userId; }
     public Long getTelegramId() { return telegramId; }
     public void setTelegramId(Long telegramId) { this.telegramId = telegramId; }
+    public Long getTelegramLinkVersion() { return telegramLinkVersion; }
+    public void setTelegramLinkVersion(Long version) { this.telegramLinkVersion = version; }
     public Long getRecurringTransactionId() { return recurringTransactionId; }
     public void setRecurringTransactionId(Long recurringTransactionId) { this.recurringTransactionId = recurringTransactionId; }
 }

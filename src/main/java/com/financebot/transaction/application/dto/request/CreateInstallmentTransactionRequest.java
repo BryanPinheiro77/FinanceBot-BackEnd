@@ -8,6 +8,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.financebot.transaction.domain.installment.InstallmentPlanFactory;
+import jakarta.validation.constraints.Max;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -38,6 +41,7 @@ public record CreateInstallmentTransactionRequest(
 
         @NotNull(message = "Total installments is required")
         @Min(value = 2, message = "Total installments must be at least 2")
+        @Max(InstallmentPlanFactory.MAX_INSTALLMENTS)
         Integer totalInstallments
 ) {
 }

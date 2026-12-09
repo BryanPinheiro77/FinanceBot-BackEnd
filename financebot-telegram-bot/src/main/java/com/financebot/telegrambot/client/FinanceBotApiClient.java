@@ -233,15 +233,17 @@ public class FinanceBotApiClient implements com.financebot.telegrambot.reminder.
     }
 
     @Override
-    public boolean isDeliverable(Long reminderId, java.time.LocalDate reminderDate) {
-        Boolean deliverable = restClient.get()
+    public PendingReminderResponse authorizeDelivery(PendingReminderResponse reminder) {
+        if (reminder.telegramLinkVersion() == null || reminder.telegramId() == null) return null;
+        return restClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/telegram/reminders/{id}/deliverable")
-                        .queryParam("reminderDate", reminderDate)
-                        .build(reminderId))
+                        .path("/telegram/reminders/{id}/delivery")
+                        .queryParam("reminderDate", reminder.reminderDate())
+                        .queryParam("telegramId", reminder.telegramId())
+                        .queryParam("telegramLinkVersion", reminder.telegramLinkVersion())
+                        .build(reminder.id()))
                 .retrieve()
-                .body(Boolean.class);
-        return Boolean.TRUE.equals(deliverable);
+                .body(PendingReminderResponse.class);
     }
 
     public void releaseReminder(Long reminderId) {

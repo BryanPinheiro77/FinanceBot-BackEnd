@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Writer;
 import java.util.Locale;
 
 @Component
@@ -47,7 +48,12 @@ public class PdfBoxDocumentTextExtractor implements DocumentTextExtractor {
         try {
             byte[] pdfBytes = readWithinLimit(content);
             try (var document = Loader.loadPDF(pdfBytes)) {
-                String extractedText = new PDFTextStripper().getText(document).trim();
+                if (document.getNumberOfPages() > 100) {
+                    throw new MediaExtractionException("O PDF excede o limite de 100 páginas");
+                }
+                BoundedTextWriter output = new BoundedTextWriter();
+                new PDFTextStripper().writeText(document, output);
+                String extractedText = output.toString().trim();
                 if (extractedText.isBlank()) {
                     throw new MediaExtractionException("Não foi encontrado texto no PDF");
                 }
@@ -74,4 +80,17 @@ public class PdfBoxDocumentTextExtractor implements DocumentTextExtractor {
         }
         return output.toByteArray();
     }
+    private static class BoundedTextWriter extends Writer {
+        private final StringBuilder text = new StringBuilder();
+        @Override public void write(char[] buffer, int offset, int length) throws IOException {
+            if (text.length() + length > 100_000 || Thread.currentThread().isInterrupted()) {
+                throw new IOException("Limite de extração de texto excedido ou processamento cancelado");
+            }
+            text.append(buffer, offset, length);
+        }
+        @Override public void flush() { }
+        @Override public void close() { }
+        @Override public String toString() { return text.toString(); }
+    }
+
 }

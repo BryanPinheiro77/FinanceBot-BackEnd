@@ -93,6 +93,7 @@ public class ReminderPersistenceAdapter implements ReminderPersistencePort, Remi
         reminder.setActive(entity.isActive()); reminder.setSentAt(entity.getSentAt());
         reminder.setClaimedAt(entity.getClaimedAt()); reminder.setCreatedAt(entity.getCreatedAt());
         reminder.setUserId(entity.getUser().getId()); reminder.setTelegramId(entity.getUser().getTelegramId());
+        reminder.setTelegramLinkVersion(entity.getUser().getTelegramLinkVersion());
         reminder.setRecurringTransactionId(entity.getRecurringTransaction() == null ? null : entity.getRecurringTransaction().getId());
         return reminder;
     }

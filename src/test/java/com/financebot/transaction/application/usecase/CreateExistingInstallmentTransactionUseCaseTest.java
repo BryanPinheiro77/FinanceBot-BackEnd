@@ -236,22 +236,12 @@ class CreateExistingInstallmentTransactionUseCaseTest {
                 user
         );
 
-        when(installmentPlanFactory.createRemaining(
-                command.totalAmount(),
-                command.description(),
-                command.firstRemainingInstallmentDate(),
-                command.type(),
-                command.totalInstallments(),
-                command.firstRemainingInstallmentNumber()
-        )).thenThrow(new IllegalArgumentException(
-                "First remaining installment number cannot be greater than total installments"
-        ));
 
         assertThatThrownBy(() -> createExistingInstallmentTransactionUseCase.execute(command))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("First remaining installment number cannot be greater than total installments");
 
-        verifyNoInteractions(userResourceResolver, transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, userResourceResolver, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -262,14 +252,6 @@ class CreateExistingInstallmentTransactionUseCaseTest {
         CreateExistingInstallmentTransactionCommand command = buildExistingInstallmentCommand(user);
         InstallmentPlan plan = buildRemainingInstallmentPlan();
 
-        when(installmentPlanFactory.createRemaining(
-                command.totalAmount(),
-                command.description(),
-                command.firstRemainingInstallmentDate(),
-                command.type(),
-                command.totalInstallments(),
-                command.firstRemainingInstallmentNumber()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L))
                 .thenThrow(new EntityNotFoundException("Account not found"));
 
@@ -278,7 +260,7 @@ class CreateExistingInstallmentTransactionUseCaseTest {
                 .hasMessage("Account not found");
 
         verify(userResourceResolver, never()).resolveCategory(any(), any());
-        verifyNoInteractions(transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -290,14 +272,6 @@ class CreateExistingInstallmentTransactionUseCaseTest {
         CreateExistingInstallmentTransactionCommand command = buildExistingInstallmentCommand(user);
         InstallmentPlan plan = buildRemainingInstallmentPlan();
 
-        when(installmentPlanFactory.createRemaining(
-                command.totalAmount(),
-                command.description(),
-                command.firstRemainingInstallmentDate(),
-                command.type(),
-                command.totalInstallments(),
-                command.firstRemainingInstallmentNumber()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L)).thenReturn(account);
         when(userResourceResolver.resolveCategory(20L, 1L))
                 .thenThrow(new EntityNotFoundException("Category not found"));
@@ -306,7 +280,7 @@ class CreateExistingInstallmentTransactionUseCaseTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessage("Category not found");
 
-        verifyNoInteractions(transactionCategoryValidator, transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionCategoryValidator, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 
@@ -319,14 +293,6 @@ class CreateExistingInstallmentTransactionUseCaseTest {
         CreateExistingInstallmentTransactionCommand command = buildExistingInstallmentCommand(user);
         InstallmentPlan plan = buildRemainingInstallmentPlan();
 
-        when(installmentPlanFactory.createRemaining(
-                command.totalAmount(),
-                command.description(),
-                command.firstRemainingInstallmentDate(),
-                command.type(),
-                command.totalInstallments(),
-                command.firstRemainingInstallmentNumber()
-        )).thenReturn(plan);
         when(userResourceResolver.resolveAccount(10L, 1L)).thenReturn(account);
         when(userResourceResolver.resolveCategory(20L, 1L)).thenReturn(category);
 
@@ -338,7 +304,7 @@ class CreateExistingInstallmentTransactionUseCaseTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Category type does not match transaction type");
 
-        verifyNoInteractions(transactionMapper);
+        verifyNoInteractions(installmentPlanFactory, transactionMapper);
         verify(saveTransactionPort, never()).saveAll(anyList());
     }
 

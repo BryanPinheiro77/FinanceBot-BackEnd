@@ -33,6 +33,45 @@ class FinanceBotApiClientIdempotencyTest {
         } finally { server.stop(0); }
     }
 
+    @Test void autorizacaoDoLembreteTransportaVersaoEDestinoELeConteudoAtual() throws Exception {
+        var observed = new LinkedBlockingQueue<String>();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/telegram/reminders/1/delivery", exchange -> {
+            observed.add(exchange.getRequestURI().getRawQuery() + ":"
+                    + exchange.getRequestHeaders().getFirst("X-Internal-Service-Token"));
+            byte[] body = "{\"id\":1,\"telegramId\":123,\"description\":\"Atual\",\"reminderDate\":\"2026-11-26\",\"telegramLinkVersion\":7}"
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var client = new FinanceBotApiClient("http://127.0.0.1:" + server.getAddress().getPort(), "test-internal");
+            var event = new com.financebot.telegrambot.dto.response.PendingReminderResponse(1L,123L,"Antigo",
+                    java.time.LocalDate.of(2026,11,26),7L);
+            assertThat(client.authorizeDelivery(event).description()).isEqualTo("Atual");
+            assertThat(observed.poll(5, TimeUnit.SECONDS))
+                    .isEqualTo("reminderDate=2026-11-26&telegramId=123&telegramLinkVersion=7:test-internal");
+        } finally { server.stop(0); }
+    }
+
+    @Test void autorizacaoRevogadaNaoRetornaConteudo() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/telegram/reminders/1/delivery", exchange -> {
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var client = new FinanceBotApiClient("http://127.0.0.1:" + server.getAddress().getPort(), "test-internal");
+            var event = new com.financebot.telegrambot.dto.response.PendingReminderResponse(
+                    1L, 123L, "Antigo", java.time.LocalDate.of(2026, 11, 26), 0L);
+            assertThat(client.authorizeDelivery(event)).isNull();
+        } finally { server.stop(0); }
+    }
+
     @Test void allCreationEndpointsForwardStableKeyAndInternalAuthentication() throws Exception {
         var observed = new LinkedBlockingQueue<String>();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);

@@ -24,4 +24,12 @@ public class AuthenticatedUserResolver {
         return userRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new EntityNotFoundException(AUTHENTICATED_USER_NOT_FOUND_MESSAGE));
     }
+    public User resolveForUpdate(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null || authentication.getName().isBlank()) {
+            throw new IllegalArgumentException(AUTHENTICATED_USER_INVALID_MESSAGE);
+        }
+        return userRepository.lockByEmail(authentication.getName())
+                .orElseThrow(() -> new EntityNotFoundException(AUTHENTICATED_USER_NOT_FOUND_MESSAGE));
+    }
+
 }

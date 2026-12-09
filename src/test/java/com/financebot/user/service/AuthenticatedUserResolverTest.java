@@ -33,6 +33,25 @@ class AuthenticatedUserResolverTest {
     @InjectMocks
     private AuthenticatedUserResolver authenticatedUserResolver;
 
+    @Test
+    void resolveComBloqueioParaMutacaoDoVinculo() {
+        User user = new User();
+        when(authentication.getName()).thenReturn("link@example.test");
+        when(userRepository.lockByEmail("link@example.test")).thenReturn(Optional.of(user));
+        assertThat(authenticatedUserResolver.resolveForUpdate(authentication)).isSameAs(user);
+        verify(userRepository, never()).findByEmail(anyString());
+    }
+
+    @Test
+    void bloqueioRejeitaAutenticacaoInvalidaOuUsuarioAusente() {
+        assertThatThrownBy(() -> authenticatedUserResolver.resolveForUpdate(null))
+                .isInstanceOf(IllegalArgumentException.class);
+        when(authentication.getName()).thenReturn("missing@example.test");
+        when(userRepository.lockByEmail("missing@example.test")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> authenticatedUserResolver.resolveForUpdate(authentication))
+                .isInstanceOf(EntityNotFoundException.class);
+    }
+
     @Nested
     @DisplayName("resolve")
     class ResolveTests {

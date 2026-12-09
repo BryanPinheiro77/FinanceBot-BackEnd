@@ -31,8 +31,9 @@ minutos e é consumido uma única vez sob bloqueio transacional, inclusive diant
 confirmações concorrentes. IDs não positivos são rejeitados no DTO e no serviço.
 A confirmação usa a [cota de autenticação específica](security/auth-rate-limiting.md).
 
-Esses controles não invalidam eventos antigos de lembretes (#243), nem implementam
-as cotas e a autorização de mídia para usuários privados sem vínculo (#244).
+A #243 acrescenta revalidação versionada dos lembretes. A #244 autoriza mídia antes
+do download e adiciona cotas, orçamento reservado e concorrência em Redis.
+[Contrato, configuração e implantação](security/security-issues-follow-up.md).
 
 ## Interpretação de mensagens
 
@@ -69,8 +70,8 @@ API ──publica──> exchange financebot.notifications
                 confirmação HTTP na API
 ```
 
-O consumer recebe uma mensagem por lembrete, confirma na API que ela ainda corresponde à
-entrega atual e delega o envio ao caso de uso existente. Quando o envio falha, a reserva é
+O consumer recebe uma mensagem por lembrete com versão do vínculo, autoriza destino
+e versão na API e envia somente o conteúdo atual retornado por essa autorização. Quando o envio falha, a reserva é
 liberada na API para que o scheduler publique novamente. Mensagens duplicadas ou antigas que já
 não correspondem ao estado atual são ignoradas antes do envio. Mensagens inválidas são descartadas
 com log técnico, sem registrar descrição financeira ou identificador do Telegram.

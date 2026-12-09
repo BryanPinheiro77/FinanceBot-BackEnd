@@ -166,7 +166,7 @@ class UserServiceTest {
         void shouldGenerateTelegramLinkCode() {
             User user = buildUser();
 
-            mockAuthenticatedUser(user);
+            when(authenticatedUserResolver.resolveForUpdate(authentication)).thenReturn(user);
 
             TelegramLinkCodeResponse response = userService.generateTelegramLinkCode(authentication);
 
@@ -183,7 +183,7 @@ class UserServiceTest {
             assertThat(savedUser.getTelegramLinkCode()).isEqualTo(response.telegramLinkCode());
             assertThat(savedUser.getTelegramLinkCodeExpiresAt()).isEqualTo(response.expiresAt());
 
-            verify(authenticatedUserResolver).resolve(authentication);
+            verify(authenticatedUserResolver).resolveForUpdate(authentication);
         }
     }
 
@@ -381,7 +381,7 @@ class UserServiceTest {
             user.setTelegramLinkCode("FIN-ABC123");
             user.setTelegramLinkCodeExpiresAt(LocalDateTime.now().plusMinutes(5));
 
-            mockAuthenticatedUser(user);
+            when(authenticatedUserResolver.resolveForUpdate(authentication)).thenReturn(user);
 
             userService.disconnectTelegram(authentication);
 
@@ -391,10 +391,11 @@ class UserServiceTest {
             User savedUser = captor.getValue();
 
             assertThat(savedUser.getTelegramId()).isNull();
+            assertThat(savedUser.getTelegramLinkVersion()).isEqualTo(1L);
             assertThat(savedUser.getTelegramLinkCode()).isNull();
             assertThat(savedUser.getTelegramLinkCodeExpiresAt()).isNull();
 
-            verify(authenticatedUserResolver).resolve(authentication);
+            verify(authenticatedUserResolver).resolveForUpdate(authentication);
         }
     }
 

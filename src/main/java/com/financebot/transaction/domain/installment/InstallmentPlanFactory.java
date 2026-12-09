@@ -11,6 +11,7 @@ import java.util.UUID;
 
 public class InstallmentPlanFactory {
 
+    public static final int MAX_INSTALLMENTS = 360;
     private static final int MONEY_SCALE = 2;
     private static final BigDecimal MINIMUM_INSTALLMENT_AMOUNT = new BigDecimal("0.01");
     private static final String INSTALLMENT_ONLY_EXPENSE_MESSAGE =
@@ -125,13 +126,16 @@ public class InstallmentPlanFactory {
         );
     }
 
-    private void validate(TransactionType type, Integer totalInstallments) {
+    public static void validate(TransactionType type, Integer totalInstallments) {
         if (type != TransactionType.EXPENSE) {
             throw new IllegalArgumentException(INSTALLMENT_ONLY_EXPENSE_MESSAGE);
         }
 
         if (totalInstallments == null || totalInstallments < 2) {
             throw new IllegalArgumentException(MINIMUM_INSTALLMENTS_MESSAGE);
+        }
+        if (totalInstallments > MAX_INSTALLMENTS) {
+            throw new IllegalArgumentException("Total installments must be at most " + MAX_INSTALLMENTS);
         }
     }
 
@@ -150,7 +154,7 @@ public class InstallmentPlanFactory {
         }
     }
 
-    private void validate(
+    public static void validate(
             TransactionType type,
             Integer totalInstallments,
             Integer firstRemainingInstallmentNumber

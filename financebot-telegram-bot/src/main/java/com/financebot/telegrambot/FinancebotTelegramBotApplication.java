@@ -11,6 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties({
         TelegramBotProperties.class,
         TelegramConversationProperties.class,
+        com.financebot.telegrambot.media.config.MediaSecurityProperties.class,
         AiProperties.class
 })
 public class FinancebotTelegramBotApplication {

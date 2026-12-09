@@ -35,6 +35,12 @@ public class CreateExistingInstallmentTransactionUseCase {
     public InstallmentTransactionResponse execute(CreateExistingInstallmentTransactionCommand command) {
         BigDecimal effectiveTotalAmount = resolveEffectiveTotalAmount(command);
 
+        InstallmentPlanFactory.validate(command.type(), command.totalInstallments(), command.firstRemainingInstallmentNumber());
+        Account account = userResourceResolver.resolveAccount(command.accountId(), command.user().getId());
+        Category category = userResourceResolver.resolveCategory(command.categoryId(), command.user().getId());
+
+        transactionCategoryValidator.validate(category, command.type());
+
         InstallmentPlan plan = installmentPlanFactory.createRemaining(
                 effectiveTotalAmount,
                 command.description(),
@@ -43,11 +49,6 @@ public class CreateExistingInstallmentTransactionUseCase {
                 command.totalInstallments(),
                 command.firstRemainingInstallmentNumber()
         );
-
-        Account account = userResourceResolver.resolveAccount(command.accountId(), command.user().getId());
-        Category category = userResourceResolver.resolveCategory(command.categoryId(), command.user().getId());
-
-        transactionCategoryValidator.validate(category, command.type());
 
         List<Transaction> transactions = plan.items().stream()
                 .map(item -> installmentTransactionBuilder.build(

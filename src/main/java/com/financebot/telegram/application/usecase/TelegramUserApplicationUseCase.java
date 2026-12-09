@@ -32,7 +32,9 @@ public class TelegramUserApplicationUseCase {
 
     @Transactional
     public void disconnect(Long telegramId) {
-        User user = findUser(telegramId);
+        User user = userRepository.lockByTelegramId(telegramId)
+                .orElseThrow(TelegramUserNotFoundException::new);
+        user.setTelegramLinkVersion(Math.incrementExact(user.getTelegramLinkVersion()));
         user.setTelegramId(null);
         user.setTelegramLinkCode(null);
         user.setTelegramLinkCodeExpiresAt(null);

@@ -48,6 +48,8 @@ public class TelegramTransactionApplicationUseCase {
 
     @Transactional
     public void createInstallment(CreateTelegramInstallmentCommand command) {
+        com.financebot.transaction.domain.installment.InstallmentPlanFactory.validate(
+                TransactionType.EXPENSE, command.totalInstallments());
         User user = findUser(command.telegramId());
         Account account = accountResolver.resolve(user, command.accountName());
         Category category = resolveCategory(user, TransactionType.EXPENSE, command.categoryName(), command.description());
@@ -61,6 +63,8 @@ public class TelegramTransactionApplicationUseCase {
 
     @Transactional
     public void createExistingInstallment(CreateTelegramExistingInstallmentCommand command) {
+        com.financebot.transaction.domain.installment.InstallmentPlanFactory.validate(
+                TransactionType.EXPENSE, command.totalInstallments(), command.firstRemainingInstallmentNumber());
         User user = findUser(command.telegramId());
         Account account = accountResolver.resolve(user, command.accountName());
         Category category = resolveCategory(user, TransactionType.EXPENSE, command.categoryName(), command.description());

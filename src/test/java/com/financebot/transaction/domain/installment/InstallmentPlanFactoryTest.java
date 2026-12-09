@@ -35,6 +35,19 @@ class InstallmentPlanFactoryTest {
         }
     }
 
+    @Test
+    void limitaQuantidadeAntesDeConstruirPlanoInclusiveParcelasRestantes() {
+        assertThat(installmentPlanFactory.create(new BigDecimal("360.00"), "Compra", LocalDate.now(),
+                TransactionType.EXPENSE, 360).items()).hasSize(360);
+        for (int count : new int[]{361, Integer.MAX_VALUE}) {
+            assertThatThrownBy(() -> installmentPlanFactory.create(null, null, null, TransactionType.EXPENSE, count))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at most 360");
+            assertThatThrownBy(() -> installmentPlanFactory.createRemaining(null, null, null,
+                    TransactionType.EXPENSE, count, count))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at most 360");
+        }
+    }
+
     @Nested
     @DisplayName("create")
     class CreateTests {

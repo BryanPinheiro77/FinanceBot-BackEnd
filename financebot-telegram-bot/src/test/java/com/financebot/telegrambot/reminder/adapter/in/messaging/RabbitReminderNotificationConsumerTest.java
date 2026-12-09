@@ -24,11 +24,11 @@ class RabbitReminderNotificationConsumerTest {
     void mapsMessageAndDelegatesDelivery() {
         RabbitReminderNotificationConsumer consumer = new RabbitReminderNotificationConsumer(useCase, metrics);
         PendingReminderResponse reminder = new PendingReminderResponse(
-                1L, 123L, "Pagar aluguel", LocalDate.of(2026, 9, 9));
+                1L, 123L, "Pagar aluguel", LocalDate.of(2026, 9, 9), 0L);
         when(useCase.execute(reminder)).thenReturn(DELIVERED);
 
         consumer.consume(new ReminderNotificationMessage(
-                1L, 123L, "Pagar aluguel", "2026-09-09"));
+                1L, 123L, "Pagar aluguel", "2026-09-09", 0L));
 
         verify(useCase).execute(reminder);
         verify(metrics).recordReminderDelivery("delivered");
@@ -38,9 +38,17 @@ class RabbitReminderNotificationConsumerTest {
     void discardsMessageWithInvalidDate() {
         RabbitReminderNotificationConsumer consumer = new RabbitReminderNotificationConsumer(useCase, metrics);
 
-        consumer.consume(new ReminderNotificationMessage(1L, 123L, "Pagar aluguel", "invalid"));
+        consumer.consume(new ReminderNotificationMessage(1L, 123L, "Pagar aluguel", "invalid", 0L));
 
         verify(useCase, never()).execute(org.mockito.ArgumentMatchers.any());
         verify(metrics).recordReminderDelivery("invalid");
     }
+    @Test
+    void descartaEventoLegadoSemVersaoDoVinculo() {
+        var consumer = new RabbitReminderNotificationConsumer(useCase, metrics);
+        consumer.consume(new ReminderNotificationMessage(1L, 123L, "Legado", "2026-09-09"));
+        verify(useCase, never()).execute(org.mockito.ArgumentMatchers.any());
+        verify(metrics).recordReminderDelivery("invalid");
+    }
+
 }

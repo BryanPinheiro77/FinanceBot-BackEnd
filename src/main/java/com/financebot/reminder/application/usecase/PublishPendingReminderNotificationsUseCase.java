@@ -43,8 +43,9 @@ public class PublishPendingReminderNotificationsUseCase {
         return new ReminderNotificationEvent(
                 reminder.getId(),
                 reminder.getTelegramId(),
-                reminder.getDescription(),
-                reminder.getReminderDate()
+                null, // O conteúdo é recarregado somente após autorizar a entrega.
+                reminder.getReminderDate(),
+                reminder.getTelegramLinkVersion()
         );
     }
 }

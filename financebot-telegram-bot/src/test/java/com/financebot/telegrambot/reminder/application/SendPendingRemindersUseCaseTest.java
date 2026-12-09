@@ -28,12 +28,12 @@ class SendPendingRemindersUseCaseTest {
     @BeforeEach
     void setUp() {
         useCase = new SendPendingRemindersUseCase(reminderGateway, notificationPort);
-        reminder = new PendingReminderResponse(1L, 123L, "Pagar aluguel", LocalDate.now());
+        reminder = new PendingReminderResponse(1L, 123L, "Pagar aluguel", LocalDate.now(), 0L);
     }
 
     @Test
     void marksReminderAfterSuccessfulDelivery() {
-        when(reminderGateway.isDeliverable(1L, reminder.reminderDate())).thenReturn(true);
+        when(reminderGateway.authorizeDelivery(reminder)).thenReturn(reminder);
         when(notificationPort.send(reminder)).thenReturn(true);
 
         ReminderDeliveryResult result = useCase.execute(reminder);
@@ -44,7 +44,7 @@ class SendPendingRemindersUseCaseTest {
 
     @Test
     void releasesClaimWhenDeliveryFails() {
-        when(reminderGateway.isDeliverable(1L, reminder.reminderDate())).thenReturn(true);
+        when(reminderGateway.authorizeDelivery(reminder)).thenReturn(reminder);
         when(notificationPort.send(reminder)).thenReturn(false);
 
         ReminderDeliveryResult result = useCase.execute(reminder);
@@ -54,8 +54,29 @@ class SendPendingRemindersUseCaseTest {
     }
 
     @Test
+    void enviaSomenteConteudoAtualRetornadoPelaApi() {
+        PendingReminderResponse current = new PendingReminderResponse(1L, 123L, "Conteúdo atual", reminder.reminderDate(), 0L);
+        when(reminderGateway.authorizeDelivery(reminder)).thenReturn(current);
+        when(notificationPort.send(current)).thenReturn(true);
+
+        assertThat(useCase.execute(reminder)).isEqualTo(DELIVERED);
+        verify(notificationPort).send(current);
+        verify(notificationPort, never()).send(reminder);
+    }
+
+    @Test
+    void falhaNaAutorizacaoNaoEnviaConteudoDoEvento() {
+        when(reminderGateway.authorizeDelivery(reminder)).thenThrow(new IllegalStateException("API indisponível"));
+
+        assertThat(useCase.execute(reminder)).isEqualTo(RELEASED);
+        org.mockito.Mockito.verifyNoInteractions(notificationPort);
+        verify(reminderGateway).releaseReminder(1L);
+        verify(reminderGateway, never()).markReminderSent(1L);
+    }
+
+    @Test
     void skipsStaleQueuedDeliveryBeforeSendingToTelegram() {
-        when(reminderGateway.isDeliverable(1L, reminder.reminderDate())).thenReturn(false);
+        when(reminderGateway.authorizeDelivery(reminder)).thenReturn(null);
 
         ReminderDeliveryResult result = useCase.execute(reminder);
 

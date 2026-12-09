@@ -55,10 +55,12 @@ A confirmação tem cota própria em Redis, padrão de 30 tentativas por 60 segu
 por IP de origem. Como o bot concentra chamadas, usuários podem compartilhar essa
 cota. Ajustes opcionais: `FINANCEBOT_AUTH_TELEGRAM_LINK_MAX_REQUESTS` e
 `FINANCEBOT_AUTH_TELEGRAM_LINK_WINDOW_SECONDS`. Falha no contador retorna `503`;
-cota excedida retorna `429`. Sem nova migration. Grupos já vinculados não são
+cota excedida retorna `429`. A #243 acrescenta a migration V19 e exige atualização coordenada de API/bot,
+conforme [acompanhamento de segurança](security/security-issues-follow-up.md). Grupos já vinculados não são
 removidos automaticamente; sua existência no servidor permanece pendente de
-verificação autorizada. O bloqueio de entrada no bot não resolve eventos de
-lembretes antigos, acompanhados na #243.
+verificação autorizada. A #243 invalida a autorização de eventos de
+lembretes antigos pela versão do vínculo. A #244 exige Redis também para mídia;
+revisar as cotas e o orçamento reservado antes da janela de implantação.
 
 Criação inicial da rede:
 
